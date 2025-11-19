@@ -18,7 +18,6 @@ import { AfterimagePass } from 'three/examples/jsm/postprocessing/AfterimagePass
 
 console.clear()
 
-const {PI} = Math
 
 const canvas = document.querySelector('canvas')
 
@@ -47,6 +46,7 @@ const lil = new GUI()
 const Controls = new OrbitControls(camera,canvas)
 const Manager = new THREE.LoadingManager();
 const FBX = new FBXLoader(Manager)
+const RGBE = new RGBELoader(Manager)
 
 // TRY OTHER HDRs
 //.load( 'https://miroleon.github.io/daily-assets/GRADIENT_01_01_comp.hdr', function () {
@@ -54,11 +54,20 @@ const FBX = new FBXLoader(Manager)
 //.load( 'https://miroleon.github.io/daily-assets/gradient_4_comp.hdr', function () {
 //.load( 'https://miroleon.github.io/daily-assets/gradient_5_comp.hdr', function () {
   
-
-const HDRI = new RGBELoader()
-.load('/gradient1.hdr',texture => {
-  texture.mapping = THREE.EquirectangularReflectionMapping;
+let HDRI;
+// HDRI = await RGBE
+// .loadAsync('/gradient1.hdr',texture => {
+// })
+HDRI = await RGBE
+.loadAsync('https://miroleon.github.io/daily-assets/GRADIENT_01_01_comp.hdr',texture => {
 })
+// HDRI = await RGBE
+// .loadAsync('https://miroleon.github.io/daily-assets/gradient_4_comp.hdr',texture => {
+// })
+// HDRI = await RGBE
+// .loadAsync('https://miroleon.github.io/daily-assets/gradient_5_comp.hdr',texture => {
+// })
+HDRI.mapping = THREE.EquirectangularReflectionMapping
 scene.environment = HDRI;
 
 
@@ -103,7 +112,6 @@ eyes.scale.setScalar(.005)
 eyes.position.set(0,-2,0)
 
 scene.add(human,eyes)
-console.log(eyes)
 // Animations
 
 const HumanMixer = new AnimationMixer(human)
@@ -127,7 +135,7 @@ const Render = new RenderPass(scene,camera)
 const composer = new EffectComposer(renderer)
 const bloom = new UnrealBloomPass(
   new THREE.Vector2(canvas.width,canvas.height),
-  0.8,.65,.1
+  0.5,.65,.1
 )
 const AfterPass = new AfterimagePass(.86)
 composer.addPass(Render)
@@ -138,6 +146,7 @@ lil.add(bloom,'strength').min(0).max(2).onChange(v => bloom.strength = v)
 lil.add(bloom,'radius').min(0).max(2).onChange(v => bloom.radius = v)
 lil.add(bloom,'threshold').min(0).max(1).onChange(v => bloom.threshold = v)
 
+lil.destroy()
 
 
 function AnimateCamera(time = 0) {
